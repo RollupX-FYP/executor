@@ -1,0 +1,10 @@
+// Core module - Shared types and primitives
+
+pub mod types;
+
+// Re-export commonly used types
+pub use types::{
+    Transaction, TransferTx, ContractCallTx, ContractCreateTx,
+    Account, Block, Receipt, ExecutionStatus,
+    Address, Hash, Signature, U256,
+};
