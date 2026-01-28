@@ -10,7 +10,7 @@ pub struct Batch {
     pub timestamp: u64,
     /// List of transactions to execute
     pub transactions: Vec<Transaction>,
-    /// Optional: Sequencer signature/address could be added here
+    // Optional: Sequencer signature/address could be added here
 }
 
 impl Batch {

@@ -5,14 +5,14 @@ pub type Hash = [u8; 32];
 pub type Signature = Vec<u8>;
 pub type U256 = [u8; 32];
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Transaction {
     Transfer(TransferTx),
     ContractCall(ContractCallTx),
     ContractCreate(ContractCreateTx),
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct TransferTx {
     pub from: Address,
     pub to: Address,
@@ -21,7 +21,7 @@ pub struct TransferTx {
     pub signature: Signature,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ContractCallTx {
     pub caller: Address,
     pub contract: Address,
@@ -32,7 +32,7 @@ pub struct ContractCallTx {
     pub signature: Signature,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ContractCreateTx {
     pub deployer: Address,
     pub bytecode: Vec<u8>,
