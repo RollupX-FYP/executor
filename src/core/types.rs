@@ -68,7 +68,7 @@ pub struct Receipt {
     pub output: Vec<u8>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum ExecutionStatus {
     Success,
     Revert,
