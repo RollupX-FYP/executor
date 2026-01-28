@@ -9,4 +9,4 @@ pub mod proof;
 pub use core::{Transaction, Account, Block, Address, Hash, Receipt};
 pub use state::{Database, MerkleTree, StateManager};
 pub use executor::Processor;
-pub use proof::ExecutionWitness;
+pub use proof::{ExecutionWitness, ProofGenerator, PublicOutputs};
