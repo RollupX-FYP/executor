@@ -1,20 +1,20 @@
 #[cfg(test)]
 mod tests {
-    use super::super::db::StateDB;
+    use super::super::db::Database;
     use tempfile::TempDir;
     use std::thread;
 
     /// Helper to create a temporary database for testing
-    fn create_test_db() -> (StateDB, TempDir) {
+    fn create_test_db() -> (Database, TempDir) {
         let temp_dir = TempDir::new().expect("Failed to create temp dir");
-        let db = StateDB::new(temp_dir.path()).expect("Failed to create test DB");
+        let db = Database::new(temp_dir.path()).expect("Failed to create test DB");
         (db, temp_dir)
     }
 
     #[test]
     fn test_db_creation() {
         let temp_dir = TempDir::new().unwrap();
-        let result = StateDB::new(temp_dir.path());
+        let result = Database::new(temp_dir.path());
         assert!(result.is_ok(), "Database creation should succeed");
     }
 

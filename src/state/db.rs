@@ -6,11 +6,11 @@ use std::sync::Arc;
 
 // We use Arc to share the DB instance across threads safely
 #[derive(Clone)]
-pub struct StateDB {
+pub struct Database {
     db: Arc<DB>,
 }
 
-impl StateDB {
+impl Database {
     /// Opens the RocksDB at the specified path.
     /// Creates the DB if it doesn't exist.
     pub fn new(path: impl AsRef<Path>) -> Result<Self> {
