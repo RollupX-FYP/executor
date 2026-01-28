@@ -296,6 +296,82 @@ impl Processor {
     pub fn state_mut(&mut self) -> &mut StateManager {
         &mut self.state
     }
+
+    pub fn generate_witness(
+        &mut self,
+        transactions: &[Transaction],
+        block_number: u64,
+        timestamp: u64,
+    ) -> Result<crate::proof::ExecutionWitness> {
+        use crate::proof::{ExecutionWitness, WitnessAccount};
+
+        let pre_root = self.state.root();
+        let mut witness = ExecutionWitness::new(pre_root, block_number, timestamp);
+
+        let affected_addresses = self.collect_affected_addresses(transactions);
+
+        for addr in &affected_addresses {
+            let account = self.state.get_account(addr)?;
+            let proof = self.state.prove_account(addr)?;
+            witness.add_pre_account(*addr, account, proof);
+        }
+
+        for tx in transactions {
+            match self.execute_transaction(tx) {
+                Ok(receipt) => {
+                    witness.add_transaction(tx.clone(), receipt);
+                }
+                Err(e) => {
+                    let error_receipt = Receipt {
+                        tx_hash: Self::compute_tx_hash(tx),
+                        status: ExecutionStatus::Revert,
+                        gas_used: tx.estimated_gas(),
+                        logs: vec![],
+                        output: format!("Error: {}", e).into_bytes(),
+                    };
+                    witness.add_transaction(tx.clone(), error_receipt);
+                }
+            }
+        }
+
+        let post_root = self.state.root();
+
+        for addr in &affected_addresses {
+            let account = self.state.get_account(addr)?;
+            let proof = self.state.prove_account(addr)?;
+            witness.add_post_account(*addr, account, proof);
+        }
+
+        witness.finalize(post_root);
+
+        Ok(witness)
+    }
+
+    fn collect_affected_addresses(&self, transactions: &[Transaction]) -> Vec<Address> {
+        use std::collections::HashSet;
+
+        let mut addresses = HashSet::new();
+
+        for tx in transactions {
+            addresses.insert(tx.from());
+
+            match tx {
+                Transaction::Transfer(t) => {
+                    addresses.insert(t.to);
+                }
+                Transaction::ContractCall(t) => {
+                    addresses.insert(t.contract);
+                }
+                Transaction::ContractCreate(t) => {
+                    let deployer_nonce = 0;
+                    let contract_addr = Self::compute_contract_address(&t.deployer, deployer_nonce);
+                    addresses.insert(contract_addr);
+                }
+            }
+        }
+
+        addresses.into_iter().collect()
+    }
 }
 
 #[cfg(test)]
